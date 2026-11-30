@@ -11,6 +11,8 @@ app.use("/api/auth", require("./routes/auth"));
 app.use("/api/courses", require("./routes/courses"));
 app.use("/api/courses/:courseId/lessons", require("./routes/lessons"));
 app.use("/api", require("./routes/enrollments"));
+app.use("/api", require("./routes/bulk"));
+app.use("/api", require("./routes/activity"));
 
 // Central error handler (Express 5 forwards async errors here)
 app.use((err, req, res, next) => {
