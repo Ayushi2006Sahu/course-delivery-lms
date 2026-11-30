@@ -98,4 +98,16 @@ router.post("/:id/archive", requireRole("INSTRUCTOR"), (req, res) =>
 router.post("/:id/restore", requireRole("INSTRUCTOR"), (req, res) =>
   changeStatus(req, res, "PUBLISHED", "RESTORED"));
 
+router.get("/:id", async (req, res) => {
+  const id = parseId(req);
+  const course = await prisma.course.findUnique({
+    where: { id },
+    include: { lessons: { orderBy: { position: "asc" } } },
+  });
+  if (!course || (req.user.role === "LEARNER" && course.status !== "PUBLISHED")) {
+    throw new HttpError(404, "Course not found");
+  }
+  res.json(course);
+});
+
 module.exports = router;

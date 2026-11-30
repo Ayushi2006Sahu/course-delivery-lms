@@ -9,6 +9,7 @@ app.use(express.json());
 app.get("/api/health", (req, res) => res.json({ ok: true }));
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/courses", require("./routes/courses"));
+app.use("/api/courses/:courseId/lessons", require("./routes/lessons"));
 
 // Central error handler (Express 5 forwards async errors here)
 app.use((err, req, res, next) => {
