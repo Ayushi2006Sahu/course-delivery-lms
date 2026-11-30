@@ -14,6 +14,16 @@ const createSchema = z.object({
   category: z.string().trim().min(1),
 });
 const updateSchema = createSchema.partial();
+const listSchema = z.object({
+  q: z.string().trim().optional(),
+  category: z.string().trim().optional(),
+  status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]).optional(),
+  instructor: z.coerce.number().int().optional(),
+  sort: z.enum(["title", "createdAt", "enrollments"]).default("createdAt"),
+  order: z.enum(["asc", "desc"]).default("desc"),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(50).default(10),
+});
 
 function parseId(req) {
   const id = Number(req.params.id);
@@ -97,6 +107,53 @@ router.post("/:id/archive", requireRole("INSTRUCTOR"), (req, res) =>
   changeStatus(req, res, "ARCHIVED", "ARCHIVED"));
 router.post("/:id/restore", requireRole("INSTRUCTOR"), (req, res) =>
   changeStatus(req, res, "PUBLISHED", "RESTORED"));
+router.get("/", async (req, res) => {
+  const parsed = listSchema.safeParse(req.query);
+  if (!parsed.success) throw new HttpError(400, parsed.error.issues[0].message);
+  const { q, category, status, instructor, sort, order, page, pageSize } = parsed.data;
+  const isLearner = req.user.role === "LEARNER";
+
+  const where = {};
+  if (isLearner) where.status = "PUBLISHED"; // learners never see drafts or archives
+  else if (status) where.status = status;
+  if (category) where.category = { equals: category, mode: "insensitive" };
+  if (instructor) where.createdById = instructor;
+  if (q) {
+    where.OR = [
+      { title: { contains: q, mode: "insensitive" } },
+      { description: { contains: q, mode: "insensitive" } },
+    ];
+  }
+
+  const primarySort =
+    sort === "enrollments" ? { enrollments: { _count: order } } : { [sort]: order };
+
+  const [total, courses] = await prisma.$transaction([
+    prisma.course.count({ where }),
+    prisma.course.findMany({
+      where,
+      orderBy: [primarySort, { id: "asc" }], // id keeps page order stable
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+      include: {
+        createdBy: { select: { id: true, name: true } },
+        _count: { select: { enrollments: true, lessons: true } },
+        ...(isLearner && {
+          enrollments: { where: { userId: req.user.id }, select: { status: true } },
+        }),
+      },
+    }),
+  ]);
+
+  const items = courses.map(({ enrollments, _count, ...c }) => ({
+    ...c,
+    enrollmentCount: _count.enrollments,
+    lessonCount: _count.lessons,
+    ...(isLearner && { myProgress: enrollments?.[0]?.status ?? null }),
+  }));
+
+  res.json({ items, total, page, pageSize, totalPages: Math.ceil(total / pageSize) });
+});
 
 router.get("/:id", async (req, res) => {
   const id = parseId(req);
