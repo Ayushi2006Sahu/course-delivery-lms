@@ -4,10 +4,136 @@
 // Get a free hosted Postgres database in seconds: `npx create-db`
 
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider     = "prisma-client"
+  output       = "../generated/prisma"
+  moduleFormat = "cjs"
 }
-
 datasource db {
   provider = "postgresql"
+}
+enum Role {
+  INSTRUCTOR
+  LEARNER
+}
+
+enum CourseStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ProgressStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         Role
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  courses      Course[]
+  enrollments  Enrollment[]
+  activityLogs ActivityLog[]
+  dismissals   AlertDismissal[]
+
+  @@map("users")
+}
+
+model Course {
+  id          Int          @id @default(autoincrement())
+  title       String
+  description String
+  category    String
+  status      CourseStatus @default(DRAFT)
+  createdById Int          @map("created_by")
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  createdBy    User          @relation(fields: [createdById], references: [id])
+  lessons      Lesson[]
+  enrollments  Enrollment[]
+  activityLogs ActivityLog[]
+
+  @@index([status])
+  @@index([category])
+  @@map("courses")
+}
+
+model Lesson {
+  id       Int    @id @default(autoincrement())
+  courseId Int    @map("course_id")
+  title    String
+  content  String
+  position Int
+
+  course   Course           @relation(fields: [courseId], references: [id])
+  progress LessonProgress[]
+
+  @@index([courseId, position])
+  @@map("lessons")
+}
+
+model Enrollment {
+  id             Int            @id @default(autoincrement())
+  userId         Int            @map("user_id")
+  courseId       Int            @map("course_id")
+  status         ProgressStatus @default(NOT_STARTED)
+  enrolledAt     DateTime       @default(now()) @map("enrolled_at")
+  lastProgressAt DateTime?      @map("last_progress_at")
+  completedAt    DateTime?      @map("completed_at")
+
+  user       User             @relation(fields: [userId], references: [id])
+  course     Course           @relation(fields: [courseId], references: [id])
+  progress   LessonProgress[]
+  dismissals AlertDismissal[]
+
+  @@unique([userId, courseId])
+  @@index([status, lastProgressAt])
+  @@map("enrollments")
+}
+
+model LessonProgress {
+  id           Int      @id @default(autoincrement())
+  enrollmentId Int      @map("enrollment_id")
+  lessonId     Int      @map("lesson_id")
+  completedAt  DateTime @default(now()) @map("completed_at")
+
+  enrollment Enrollment @relation(fields: [enrollmentId], references: [id])
+  lesson     Lesson     @relation(fields: [lessonId], references: [id])
+
+  @@unique([enrollmentId, lessonId])
+  @@map("lesson_progress")
+}
+
+model ActivityLog {
+  id        Int      @id @default(autoincrement())
+  courseId  Int      @map("course_id")
+  actorId   Int      @map("actor_id")
+  action    String
+  details   Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  course Course @relation(fields: [courseId], references: [id])
+  actor  User   @relation(fields: [actorId], references: [id])
+
+  @@index([courseId, createdAt])
+  @@map("activity_logs")
+}
+
+model AlertDismissal {
+  id           Int      @id @default(autoincrement())
+  enrollmentId Int      @map("enrollment_id")
+  dismissedBy  Int      @map("dismissed_by")
+  dismissedAt  DateTime @default(now()) @map("dismissed_at")
+
+  enrollment Enrollment @relation(fields: [enrollmentId], references: [id])
+  user       User       @relation(fields: [dismissedBy], references: [id])
+
+  @@index([enrollmentId, dismissedAt])
+  @@map("alert_dismissals")
 }
