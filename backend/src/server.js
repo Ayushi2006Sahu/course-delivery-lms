@@ -8,9 +8,11 @@ app.use(express.json());
 
 app.get("/api/health", (req, res) => res.json({ ok: true }));
 app.use("/api/auth", require("./routes/auth"));
+app.use("/api/courses", require("./routes/courses"));
 
 // Central error handler (Express 5 forwards async errors here)
 app.use((err, req, res, next) => {
+  if (err.status) return res.status(err.status).json({ error: err.message });
   console.error(err);
   res.status(500).json({ error: "Something went wrong" });
 });
