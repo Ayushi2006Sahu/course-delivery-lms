@@ -13,6 +13,8 @@ app.use("/api/courses/:courseId/lessons", require("./routes/lessons"));
 app.use("/api", require("./routes/enrollments"));
 app.use("/api", require("./routes/bulk"));
 app.use("/api", require("./routes/activity"));
+app.use("/api", require("./routes/alerts"));
+app.use("/api", require("./routes/dashboard"));
 
 // Central error handler (Express 5 forwards async errors here)
 app.use((err, req, res, next) => {
