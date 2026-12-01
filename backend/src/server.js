@@ -3,7 +3,10 @@ const express = require("express");
 const cors = require("cors");
 
 const app = express();
-app.use(cors());
+const allowedOrigins = process.env.FRONTEND_URL
+  ? process.env.FRONTEND_URL.split(",").map((s) => s.trim())
+  : true; // no FRONTEND_URL set (local development): allow any origin
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
 app.get("/api/health", (req, res) => res.json({ ok: true }));
