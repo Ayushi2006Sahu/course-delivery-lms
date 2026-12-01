@@ -155,14 +155,50 @@ router.get("/", async (req, res) => {
   res.json({ items, total, page, pageSize, totalPages: Math.ceil(total / pageSize) });
 });
 
+// Categories and instructors for the filter dropdowns (only what this viewer can see)
+router.get("/filters", async (req, res) => {
+  const where = req.user.role === "LEARNER" ? { status: "PUBLISHED" } : {};
+  const courses = await prisma.course.findMany({
+    where,
+    select: { category: true, createdBy: { select: { id: true, name: true } } },
+  });
+  const categories = [...new Set(courses.map((c) => c.category))].sort();
+  const instructors = [...new Map(courses.map((c) => [c.createdBy.id, c.createdBy])).values()]
+    .sort((a, b) => a.name.localeCompare(b.name));
+  res.json({ categories, instructors });
+});
+
 router.get("/:id", async (req, res) => {
   const id = parseId(req);
-  const course = await prisma.course.findUnique({
+  const found = await prisma.course.findUnique({
     where: { id },
-    include: { lessons: { orderBy: { position: "asc" } } },
+    include: {
+      lessons: { orderBy: { position: "asc" } },
+      createdBy: { select: { id: true, name: true } },
+      _count: { select: { enrollments: true } },
+    },
   });
-  if (!course || (req.user.role === "LEARNER" && course.status !== "PUBLISHED")) {
-    throw new HttpError(404, "Course not found");
+  if (!found) throw new HttpError(404, "Course not found");
+
+  const { _count, ...course } = found;
+  course.enrollmentCount = _count.enrollments;
+
+  if (req.user.role === "LEARNER") {
+    const enrollment = await prisma.enrollment.findUnique({
+      where: { userId_courseId: { userId: req.user.id, courseId: id } },
+      include: { progress: { select: { lessonId: true } } },
+    });
+    // learners see published courses, or any course they are already enrolled in
+    if (course.status !== "PUBLISHED" && !enrollment) {
+      throw new HttpError(404, "Course not found");
+    }
+    course.myEnrollment = enrollment
+      ? {
+          id: enrollment.id,
+          status: enrollment.status,
+          completedLessonIds: enrollment.progress.map((p) => p.lessonId),
+        }
+      : null;
   }
   res.json(course);
 });
