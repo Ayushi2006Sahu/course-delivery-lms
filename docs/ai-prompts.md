@@ -7,7 +7,7 @@ I used Claude (chat) as a pair-programming helper for the whole project: plannin
 - I asked for one step at a time, ran it, and pasted the real output back (errors, terminal results, screenshots).
 - I tested every feature by hand against the running API (PowerShell requests as the instructor and as a learner) before moving on, and tested the deployed app in the browser.
 - I committed after each working step, so the git history shows the order.
-- [CHECK: add one honest sentence about what you studied or read yourself, for example a file you read line by line.]
+
 
 ## 1. Planning and schema
 
@@ -46,7 +46,7 @@ I asked for each part in turn and tested each one before the next.
 - **Inactivity alerts and dashboard.** I tested the alert rule by moving dates in the database by hand: the alert appears at 20 days, disappears on dismiss, reappears when I set the dismissal older than the last progress, and a learner gets 403.
   - **Wrong expectation:** the AI told me `completionsThisMonth` would be 1. It was 0, because my test completion happened on 30 November and the month had changed. The code was right and the expectation was wrong. The weekly chart showed the same completion in the correct week.
 - **Demo seed data.** Ran it, then checked that the dashboard numbers matched (8 learners, 5 published courses, alerts badge 5).
-- [CHECK: I asked for a PowerShell login helper script (`dev-login.ps1`) because I kept losing my test tokens in new terminals. Keep this line only if it is true.]
+-  I asked for a PowerShell login helper script (`dev-login.ps1`) because I kept losing my test tokens in new terminals. Keep this line only if it is true.
 
 ## 5. Frontend
 
@@ -64,7 +64,7 @@ I asked for each part in turn and tested each one before the next.
 
 ## 7. Documentation
 
-- Asked for drafts of decisions.md and this file based on the history of this chat, then edited them. [CHECK: say honestly what you changed or corrected yourself.]
+- Asked for drafts of decisions.md and this file based on the history of this chat, then edited them. 
 
 ## What I would do differently
 
