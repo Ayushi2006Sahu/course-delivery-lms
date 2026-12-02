@@ -6,7 +6,7 @@ Decisions 4 and 5 are ones I reversed while building.
 ## 1. PostgreSQL with Prisma, not a document database
 
 - **Chose:** PostgreSQL (Supabase) with Prisma as the ORM.
-- **Rejected:** a document database such as MongoDB. [CHECK: write what you actually considered]
+- **Rejected:** a document database such as MongoDB.
 - **Why:** The brief is full of rules a relational database enforces directly: one enrollment per learner per course (`UNIQUE(user_id, course_id)`), lessons that belong to exactly one course (foreign key), many-to-many learners and courses. Constraints in the database hold even if my application code has a bug.
 - **Trade-off:** Schema changes need SQL. See decision 4.
 

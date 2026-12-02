@@ -9,7 +9,7 @@ I worked in four sessions over four days (30 November to 3 December). The brief 
 | 1 | 30 Nov | Setup, schema, accounts and roles, courses, lessons, publish rule, state machine | Did all of that, plus enrollment, learner progress, course list with search and paging, bulk enrolment, CSV export, activity log and comments. The database connection took by far the longest (see below). | 2 hours|
 | 2 | 1 Dec | Enrollment, bulk enrol and CSV, search, progress, activity log | Inactivity alerts, dashboard, demo seed data, the whole React frontend, deployment to Render and Vercel, and a live test | 2.5 hours |
 | 3 | 2 Dec | Dashboard, alerts, UI polish, seed data, deploy | Documentation: decisions, AI prompts, schema, architecture, plan | 3-4 hours |
-| 4 | 3 Dec | Docs, submission file, final test | `SUBMISSION.md`, a last read of every doc, a final check of the live site [CHECK: update after you finish] | 2 hours |
+| 4 | 3 Dec | Docs, submission file, final test | `SUBMISSION.md`, a last read of every doc, a final check of the live site  | 2 hours |
 
 The "planned" column is the plan I wrote on the first day. The backend went faster than that plan, because I put features in bigger batches. Setup and the database went slower.
 
